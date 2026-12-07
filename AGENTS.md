@@ -1,7 +1,6 @@
 # Instructions for coding agents
 
-This is a chess engine built with MVC. The model and the controller are
-written by hand and are finished. Your job is views only.
+This is a chess engine built with MVC. 
 
 ## Do
 
@@ -19,7 +18,7 @@ written by hand and are finished. Your job is views only.
 
 ## Don't
 
-- Don't change anything in `model/`, `engine/`, or `factory/`.
+- Ask explicitly before changing anything in `model/`, `engine/`, or `factory/`.
 - Don't change `BoardView`, `PlayerAction`, `GameController`,
   `ConsoleView`, or `EmojiView`.
 - Don't call `game.play`, `game.undoLastMove`, or anything that changes
