@@ -78,6 +78,12 @@ public class Board {
 
         if (move.isEnPassant()) {
             squares[to_f][from_r] = null;
+        } else if (move.isCastle()) {
+            boolean kingside = to_f > from_f;
+            int rookFromFile = kingside ? 7 : 0;
+            int rookToFile = kingside ? 5 : 3;
+            squares[rookToFile][from_r] = squares[rookFromFile][from_r];
+            squares[rookFromFile][from_r] = null;
         }
     }
 
@@ -93,6 +99,13 @@ public class Board {
             squares[to_f][from_r] = move.captured();
         } else {
             squares[to_f][to_r] = move.captured();
+            if (move.isCastle()) {
+                boolean kingside = to_f > from_f;
+                int rookFromFile = kingside ? 7 : 0;
+                int rookToFile = kingside ? 5 : 3;
+                squares[rookFromFile][from_r] = squares[rookToFile][from_r];
+                squares[rookToFile][from_r] = null;
+            }
         }
     }
 

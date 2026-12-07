@@ -71,6 +71,8 @@ public class Game {
     public List<Move> legalMoves() {
         List<Move> moves = MoveGenerator.legalMoves(board, sideToMove);
 
+        addCastlingMoves(moves);
+
         /* en passant rules here */
         if (history.isEmpty()) {
             return moves;
@@ -111,6 +113,62 @@ public class Game {
 
 
         return moves;
+    }
+
+    private void addCastlingMoves(List<Move> moves) {
+        int homeRank = (sideToMove == Color.WHITE) ? 0 : 7;
+        Position kingHome = new Position(4, homeRank);
+        Piece king = board.pieceAt(kingHome);
+
+        if (king == null || king.type() != PieceType.KING || king.color() != sideToMove) {
+            return;
+        }
+        if (hasMovedFrom(kingHome) || MoveGenerator.isInCheck(board, sideToMove)) {
+            return;
+        }
+
+        tryAddCastle(moves, king, kingHome, homeRank, true);
+        tryAddCastle(moves, king, kingHome, homeRank, false);
+    }
+
+    private void tryAddCastle(List<Move> moves, Piece king, Position kingHome,
+                              int homeRank, boolean kingside) {
+        int rookFile = kingside ? 7 : 0;
+        int kingToFile = kingside ? 6 : 2;
+        int step = kingside ? 1 : -1;
+
+        Position rookHome = new Position(rookFile, homeRank);
+        Piece rook = board.pieceAt(rookHome);
+        if (rook == null || rook.type() != PieceType.ROOK || rook.color() != sideToMove) {
+            return;
+        }
+        if (hasMovedFrom(rookHome) || hasBeenCapturedAt(rookHome)) {
+            return;
+        }
+
+        for (int f = 4 + step; f != rookFile; f += step) {
+            if (!board.isEmpty(new Position(f, homeRank))) {
+                return;
+            }
+        }
+
+        Color opponent = sideToMove.opposite();
+        Position transit = new Position(4 + step, homeRank);
+        Position destination = new Position(kingToFile, homeRank);
+        if (MoveGenerator.isAttacked(board, transit, opponent)
+                || MoveGenerator.isAttacked(board, destination, opponent)) {
+            return;
+        }
+
+        moves.add(Move.castle(kingHome, destination, king));
+    }
+
+    private boolean hasMovedFrom(Position square) {
+        return history.stream().anyMatch(m -> m.from().equals(square));
+    }
+
+    private boolean hasBeenCapturedAt(Position square) {
+        return history.stream().anyMatch(m -> m.to().equals(square));
     }
 
     /**
