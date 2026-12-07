@@ -27,6 +27,10 @@ public class Game {
 
     private Color sideToMove;
 
+    private final boolean[] whiteCastlingRights; // [kingside, queenside]
+    private final boolean[] blackCastlingRights; // [kingside, queenside]
+    private final Position initialEnPassant;
+
     /**
      * Starts a game from the standard opening position.
      */
@@ -38,8 +42,71 @@ public class Game {
      * Starts a game from a given position — used by tests and FEN loading.
      */
     public Game(Board board, Color sideToMove) {
+        this(board, sideToMove, new boolean[]{true, true}, new boolean[]{true, true}, null);
+    }
+
+    private Game(Board board, Color sideToMove,
+                 boolean[] whiteCastlingRights, boolean[] blackCastlingRights,
+                 Position initialEnPassant) {
         this.board = board;
         this.sideToMove = sideToMove;
+        this.whiteCastlingRights = whiteCastlingRights;
+        this.blackCastlingRights = blackCastlingRights;
+        this.initialEnPassant = initialEnPassant;
+    }
+
+    /**
+     * Builds a game from FEN (Forsyth-Edwards Notation), loading piece
+     * placement, side to move, castling rights, and en passant target square.
+     *
+     * @throws IllegalArgumentException if the FEN is malformed
+     */
+    public static Game fromFen(String fen) {
+        if (fen == null || fen.isBlank()) {
+            throw new IllegalArgumentException("FEN is empty");
+        }
+        String[] fields = fen.trim().split("\\s+");
+        Board board = BoardFactory.fromFen(fields[0]);
+
+        Color side = Color.WHITE;
+        if (fields.length >= 2) {
+            side = switch (fields[1]) {
+                case "w" -> Color.WHITE;
+                case "b" -> Color.BLACK;
+                default -> throw new IllegalArgumentException(
+                        "Invalid FEN side to move: " + fields[1]);
+            };
+        }
+
+        boolean[] wCastle = {true, true};
+        boolean[] bCastle = {true, true};
+        if (fields.length >= 3) {
+            String castling = fields[2];
+            if (castling.equals("-")) {
+                wCastle[0] = false;
+                wCastle[1] = false;
+                bCastle[0] = false;
+                bCastle[1] = false;
+            } else {
+                for (char c : castling.toCharArray()) {
+                    if (c != 'K' && c != 'Q' && c != 'k' && c != 'q') {
+                        throw new IllegalArgumentException(
+                                "Invalid FEN castling rights: " + castling);
+                    }
+                }
+                wCastle[0] = castling.indexOf('K') >= 0;
+                wCastle[1] = castling.indexOf('Q') >= 0;
+                bCastle[0] = castling.indexOf('k') >= 0;
+                bCastle[1] = castling.indexOf('q') >= 0;
+            }
+        }
+
+        Position enPassant = null;
+        if (fields.length >= 4 && !fields[3].equals("-")) {
+            enPassant = Position.parse(fields[3]);
+        }
+
+        return new Game(board, side, wCastle, bCastle, enPassant);
     }
 
     public Board board() {
@@ -72,47 +139,73 @@ public class Game {
         List<Move> moves = MoveGenerator.legalMoves(board, sideToMove);
 
         addCastlingMoves(moves);
+        addEnPassantMoves(moves);
 
-        /* en passant rules here */
+        return moves;
+    }
+
+    private void addEnPassantMoves(List<Move> moves) {
+        Position target = null;
+        Position capturedPawnPos = null;
+        Piece capturedPawn = null;
+
         if (history.isEmpty()) {
-            return moves;
-        }
-        Move lastOpponentMove =  history.getLast();
-        Piece lastPiece = lastOpponentMove.moved();
-        Position lastPiecePos = lastOpponentMove.to();
-        int enPassantRank = sideToMove == Color.WHITE ? 4 : 3;
-        if (sideToMove != lastPiece.color()
-                && lastPiece.type() == PieceType.PAWN
-                && lastPiecePos.rank() == enPassantRank
-                && Math.abs(lastOpponentMove.to().rank() - lastOpponentMove.from().rank()) == 2) {
-            //List<Move> pawnMoves = new ArrayList<>();
-            for (Position from : board.positionsOf(sideToMove)) {
-                Piece foundPiece = board.pieceAt(from);
-
-                if (foundPiece.type() == PieceType.PAWN) {
-
-                    //pawnMoves.addAll(foundPiece.pseudoLegalMoves(board, from));
-                    boolean take = lastPiecePos.equals(from.offsetOrNull(-1, 0)) ||
-                            lastPiecePos.equals(from.offsetOrNull(1, 0));
-                    if (take) {
-                        Position target = new Position(lastPiecePos.file(),
-                                lastPiecePos.rank() + sideToMove.pawnDirection());
-                        Move pawnCapEnPassant = Move.enPassant(from, target, foundPiece, lastPiece);
-
-                        board.apply(pawnCapEnPassant);
-                        if (!MoveGenerator.isInCheck(board, sideToMove)) {
-                            moves.add(pawnCapEnPassant);
-                        }
-                        board.undo(pawnCapEnPassant);
-                    }
-
-                }
-
+            if (initialEnPassant == null) {
+                return;
+            }
+            int expectedTargetRank = (sideToMove == Color.WHITE) ? 5 : 2;
+            if (initialEnPassant.rank() != expectedTargetRank || !board.isEmpty(initialEnPassant)) {
+                return;
+            }
+            Position candidatePos = initialEnPassant.offsetOrNull(0, -sideToMove.pawnDirection());
+            if (candidatePos == null) {
+                return;
+            }
+            Piece candidatePiece = board.pieceAt(candidatePos);
+            if (candidatePiece == null
+                    || candidatePiece.type() != PieceType.PAWN
+                    || candidatePiece.color() != sideToMove.opposite()) {
+                return;
+            }
+            target = initialEnPassant;
+            capturedPawnPos = candidatePos;
+            capturedPawn = candidatePiece;
+        } else {
+            Move lastOpponentMove = history.getLast();
+            Piece lastPiece = lastOpponentMove.moved();
+            Position lastPiecePos = lastOpponentMove.to();
+            int enPassantRank = (sideToMove == Color.WHITE) ? 4 : 3;
+            if (sideToMove != lastPiece.color()
+                    && lastPiece.type() == PieceType.PAWN
+                    && lastPiecePos.rank() == enPassantRank
+                    && Math.abs(lastOpponentMove.to().rank() - lastOpponentMove.from().rank()) == 2) {
+                capturedPawnPos = lastPiecePos;
+                capturedPawn = lastPiece;
+                target = new Position(lastPiecePos.file(),
+                        lastPiecePos.rank() + sideToMove.pawnDirection());
             }
         }
 
+        if (target == null) {
+            return;
+        }
 
-        return moves;
+        for (Position from : board.positionsOf(sideToMove)) {
+            Piece foundPiece = board.pieceAt(from);
+            if (foundPiece.type() == PieceType.PAWN) {
+                boolean take = capturedPawnPos.equals(from.offsetOrNull(-1, 0))
+                        || capturedPawnPos.equals(from.offsetOrNull(1, 0));
+                if (take) {
+                    Move pawnCapEnPassant = Move.enPassant(from, target, foundPiece, capturedPawn);
+
+                    board.apply(pawnCapEnPassant);
+                    if (!MoveGenerator.isInCheck(board, sideToMove)) {
+                        moves.add(pawnCapEnPassant);
+                    }
+                    board.undo(pawnCapEnPassant);
+                }
+            }
+        }
     }
 
     private void addCastlingMoves(List<Move> moves) {
@@ -133,6 +226,12 @@ public class Game {
 
     private void tryAddCastle(List<Move> moves, Piece king, Position kingHome,
                               int homeRank, boolean kingside) {
+        boolean[] rights = (sideToMove == Color.WHITE) ? whiteCastlingRights : blackCastlingRights;
+        int sideIndex = kingside ? 0 : 1;
+        if (!rights[sideIndex]) {
+            return;
+        }
+
         int rookFile = kingside ? 7 : 0;
         int kingToFile = kingside ? 6 : 2;
         int step = kingside ? 1 : -1;
