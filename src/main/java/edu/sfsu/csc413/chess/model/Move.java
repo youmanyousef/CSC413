@@ -22,8 +22,38 @@ import java.util.Locale;
  * @param captured    the piece removed by this move, or null for a quiet move
  * @param promotesTo  the type a pawn became, or null if this is not a promotion
  */
-public record Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo) {
+public record Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo, Kind kind) {
 
+    public enum Kind { NORMAL, EN_PASSANT, CASTLE }
+
+    /**
+     * Make sure old Move calls are still supported
+     */
+    public Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo) {
+        this(from, to, moved, captured, promotesTo, Kind.NORMAL);
+    }
+
+    /**
+     * Pawn captured with en passant
+     */
+    public static Move enPassant(Position from, Position to, Piece moved, Piece captured) {
+        return new Move(from, to, moved, captured, null, Kind.EN_PASSANT);
+    }
+
+    /**
+     * King castling with Rook
+     */
+    public static Move castle(Position from, Position to, Piece king) {
+        return new Move(from, to, king, null, null, Kind.CASTLE);
+    }
+
+    public boolean isEnPassant() {
+        return kind == Kind.EN_PASSANT;
+    }
+
+    public boolean isCastle() {
+        return kind == Kind.CASTLE;
+    }
     /**
      * A move to an empty square.
      */
