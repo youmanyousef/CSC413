@@ -72,9 +72,13 @@ public class Board {
         if (move.isPromotion()) {
             squares[to_f][to_r] = PieceFactory.create(move.promotesTo(), fromPiece.color());
         } else {
-            squares[to_f][to_r] = squares[from_f][from_r];
+            squares[to_f][to_r] = fromPiece;
         }
         squares[from_f][from_r] = null;
+
+        if (move.isEnPassant()) {
+            squares[to_f][from_r] = null;
+        }
     }
 
     public void undo(Move move) {     // put `moved` back on `from`; put `captured` (or null) back on `to`
@@ -82,14 +86,14 @@ public class Board {
         int from_r = move.from().rank();
         int to_f = move.to().file();
         int to_r = move.to().rank();
-        Piece toPiece = squares[to_f][to_r];
-        /*if (move.isPromotion()) {
-            squares[to_f][to_r] = PieceFactory.create(PieceType.PAWN, toPiece.color());
-        } else {
-            squares[to_f][to_r] = squares[from_f][from_r];
-        }*/
+
         squares[from_f][from_r] = move.moved();
-        squares[to_f][to_r] = move.captured();
+        if (move.isEnPassant()) {
+            squares[to_f][to_r] = null;
+            squares[to_f][from_r] = move.captured();
+        } else {
+            squares[to_f][to_r] = move.captured();
+        }
     }
 
     public Position kingPosition(Color color) {

@@ -1,10 +1,7 @@
 package edu.sfsu.csc413.chess.engine;
 
 import edu.sfsu.csc413.chess.factory.BoardFactory;
-import edu.sfsu.csc413.chess.model.Board;
-import edu.sfsu.csc413.chess.model.Color;
-import edu.sfsu.csc413.chess.model.Move;
-import edu.sfsu.csc413.chess.model.Position;
+import edu.sfsu.csc413.chess.model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,7 +69,48 @@ public class Game {
      * or its callers.
      */
     public List<Move> legalMoves() {
-        return MoveGenerator.legalMoves(board, sideToMove);
+        List<Move> moves = MoveGenerator.legalMoves(board, sideToMove);
+
+        /* en passant rules here */
+        if (history.isEmpty()) {
+            return moves;
+        }
+        Move lastOpponentMove =  history.getLast();
+        Piece lastPiece = lastOpponentMove.moved();
+        Position lastPiecePos = lastOpponentMove.to();
+        int enPassantRank = sideToMove == Color.WHITE ? 4 : 3;
+        if (sideToMove != lastPiece.color()
+                && lastPiece.type() == PieceType.PAWN
+                && lastPiecePos.rank() == enPassantRank
+                && Math.abs(lastOpponentMove.to().rank() - lastOpponentMove.from().rank()) == 2) {
+            //List<Move> pawnMoves = new ArrayList<>();
+            for (Position from : board.positionsOf(sideToMove)) {
+                Piece foundPiece = board.pieceAt(from);
+
+                if (foundPiece.type() == PieceType.PAWN) {
+
+                    //pawnMoves.addAll(foundPiece.pseudoLegalMoves(board, from));
+                    boolean take = lastPiecePos.equals(from.offsetOrNull(-1, 0)) ||
+                            lastPiecePos.equals(from.offsetOrNull(1, 0));
+                    if (take) {
+                        Position target = new Position(lastPiecePos.file(),
+                                lastPiecePos.rank() + sideToMove.pawnDirection());
+                        Move pawnCapEnPassant = Move.enPassant(from, target, foundPiece, lastPiece);
+
+                        board.apply(pawnCapEnPassant);
+                        if (!MoveGenerator.isInCheck(board, sideToMove)) {
+                            moves.add(pawnCapEnPassant);
+                        }
+                        board.undo(pawnCapEnPassant);
+                    }
+
+                }
+
+            }
+        }
+
+
+        return moves;
     }
 
     /**
