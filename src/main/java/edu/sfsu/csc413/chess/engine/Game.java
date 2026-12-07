@@ -45,9 +45,9 @@ public class Game {
         this(board, sideToMove, new boolean[]{true, true}, new boolean[]{true, true}, null);
     }
 
-    private Game(Board board, Color sideToMove,
-                 boolean[] whiteCastlingRights, boolean[] blackCastlingRights,
-                 Position initialEnPassant) {
+    Game(Board board, Color sideToMove,
+         boolean[] whiteCastlingRights, boolean[] blackCastlingRights,
+         Position initialEnPassant) {
         this.board = board;
         this.sideToMove = sideToMove;
         this.whiteCastlingRights = whiteCastlingRights;
@@ -62,51 +62,7 @@ public class Game {
      * @throws IllegalArgumentException if the FEN is malformed
      */
     public static Game fromFen(String fen) {
-        if (fen == null || fen.isBlank()) {
-            throw new IllegalArgumentException("FEN is empty");
-        }
-        String[] fields = fen.trim().split("\\s+");
-        Board board = BoardFactory.fromFen(fields[0]);
-
-        Color side = Color.WHITE;
-        if (fields.length >= 2) {
-            side = switch (fields[1]) {
-                case "w" -> Color.WHITE;
-                case "b" -> Color.BLACK;
-                default -> throw new IllegalArgumentException(
-                        "Invalid FEN side to move: " + fields[1]);
-            };
-        }
-
-        boolean[] wCastle = {true, true};
-        boolean[] bCastle = {true, true};
-        if (fields.length >= 3) {
-            String castling = fields[2];
-            if (castling.equals("-")) {
-                wCastle[0] = false;
-                wCastle[1] = false;
-                bCastle[0] = false;
-                bCastle[1] = false;
-            } else {
-                for (char c : castling.toCharArray()) {
-                    if (c != 'K' && c != 'Q' && c != 'k' && c != 'q') {
-                        throw new IllegalArgumentException(
-                                "Invalid FEN castling rights: " + castling);
-                    }
-                }
-                wCastle[0] = castling.indexOf('K') >= 0;
-                wCastle[1] = castling.indexOf('Q') >= 0;
-                bCastle[0] = castling.indexOf('k') >= 0;
-                bCastle[1] = castling.indexOf('q') >= 0;
-            }
-        }
-
-        Position enPassant = null;
-        if (fields.length >= 4 && !fields[3].equals("-")) {
-            enPassant = Position.parse(fields[3]);
-        }
-
-        return new Game(board, side, wCastle, bCastle, enPassant);
+        return Fen.load(fen);
     }
 
     public Board board() {
