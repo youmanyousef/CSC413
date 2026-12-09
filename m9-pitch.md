@@ -4,7 +4,7 @@ Joseph Altareb - youmanyousef - Controller and Game, any other rules
 
 Radin Gumban - raiden1349 - Legal moves, and Duck model
 
-Benji Kallen - - Turn order and updating Board Views
+Benji Kallen - bkallencf - Turn order and updating Board Views
 
 2. The idea. One sentence.
 
