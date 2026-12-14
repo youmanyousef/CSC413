@@ -40,6 +40,7 @@ import edu.sfsu.csc413.chess.model.Move;
 import edu.sfsu.csc413.chess.model.Piece;
 import edu.sfsu.csc413.chess.model.PieceType;
 import edu.sfsu.csc413.chess.model.Position;
+import edu.sfsu.csc413.chess.engine.DuckGame;
 
 /**
  * A graphical 2D chessboard view implemented with Swing.

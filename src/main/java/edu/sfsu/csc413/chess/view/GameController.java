@@ -6,6 +6,7 @@ import edu.sfsu.csc413.chess.engine.MoveGenerator;
 import edu.sfsu.csc413.chess.model.Color;
 import edu.sfsu.csc413.chess.model.Move;
 import edu.sfsu.csc413.chess.model.PieceType;
+import edu.sfsu.csc413.chess.engine.DuckGame;
 
 import java.net.CookieHandler;
 import java.util.List;
@@ -64,7 +65,8 @@ public class GameController {
         while (!game.isGameOver() && !closed) {
             PlayerAction action = view.nextAction(game);
             handle(action);
-            GameStatus status = MoveGenerator.status(game.board(), game.sideToMove());
+            boolean isDuckChess = (this.game instanceof DuckGame);
+            GameStatus status = MoveGenerator.status(game.board(), game.sideToMove(), isDuckChess);
             view.showMessage(gameStateMessage(status, game.sideToMove()));
             if (status.isGameOver()) {
                 view.close();

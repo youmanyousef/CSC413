@@ -171,4 +171,9 @@ public class DuckGame extends Game {
         }
         return move;
     }
+
+    @Override
+    public GameStatus status() {
+        return MoveGenerator.status(this.board(), this.sideToMove(), true);
+    }
 }
