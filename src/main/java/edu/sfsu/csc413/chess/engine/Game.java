@@ -73,7 +73,13 @@ public class Game {
         return sideToMove;
     }
 
-    public Position initialEnPassant();
+    protected void changeSideToMove(Color color) {
+        this.sideToMove = color;
+    }
+
+    public Position initialEnPassant() {
+        return initialEnPassant;
+    }
 
     /**
      * The moves played so far, oldest first.
@@ -83,6 +89,10 @@ public class Game {
      */
     public List<Move> history() {
         return List.copyOf(history);
+    }
+
+    protected void addHistory(Move move) {
+        this.history.add(move);
     }
 
     /**

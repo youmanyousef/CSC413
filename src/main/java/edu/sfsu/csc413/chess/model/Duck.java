@@ -14,8 +14,8 @@ import java.util.List;
 public class Duck extends Piece {
 
 
-    public Duck(Color color) {
-        super(color, PieceType.DUCK);
+    public Duck() {
+        super(Color.DUCK, PieceType.DUCK);
     }
 
     @Override
