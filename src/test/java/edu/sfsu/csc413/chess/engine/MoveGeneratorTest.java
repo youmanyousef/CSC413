@@ -271,7 +271,7 @@ class MoveGeneratorTest {
     void cannotTakeDuckPiece() {
         Game game = new DuckGame();
         game.play(game.findLegalMove("e2e4").orElseThrow());
-        game.play(Move.duck("e6"));
+        game.play(Move.duck(Position.parse("e6")));
         assertFalse(game.findLegalMove("e7e6").isEmpty(), "Taking the duck piece on e6 should be illegal");
     }
 
@@ -280,7 +280,7 @@ class MoveGeneratorTest {
     void undoingBringsDuckOffBoardAtStart() {
         Game game = new DuckGame();
         game.play(game.findLegalMove("e2e4").orElseThrow());
-        game.play(Move.duck("e2"));
+        game.play(Move.duck(Position.parse("e2")));
         game.undoLastMove();
         assertEquals(legal(BoardFactory.START_FEN, Color.WHITE), notations(game.legalMoves()));
     }
@@ -290,12 +290,11 @@ class MoveGeneratorTest {
     void undoingDuckToLastLocation() {
         Game game = new DuckGame();
         game.play(game.findLegalMove("e2e4").orElseThrow());
-        game.play(Move.duck("e2"));
+        game.play(Move.duck(Position.parse("e2")));
         game.play(game.findLegalMove("e7e6").orElseThrow());
-        game.play(Move.duck("e7"));
+        game.play(Move.duck(Position.parse("e7")));
         game.undoLastMove();
-        Piece duckPiece = game.board().pieceAt(Position.parse("e2"));
-        assertTrue(duckPiece.type() == PieceType.DUCK, "Expected a duck piece to be at e2.");
+        assertTrue(game.board().pieceAt(Position.parse("e2")).type() == PieceType.DUCK, "Expected a duck piece to be at e2.");
     }
 
     // test if the game ends when the king is captured
