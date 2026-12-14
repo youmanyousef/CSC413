@@ -9,8 +9,7 @@ import edu.sfsu.csc413.chess.model.Position;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for chess rules that depend on move history and king safety:
@@ -196,5 +195,34 @@ class SpecialMovesTest {
         Game game = new Game(BoardFactory.fromFen("1r2k3/8/8/8/8/8/8/R3K2R"), Color.WHITE);
 
         assertTrue(game.findLegalMove("e1c1").isPresent());
+    }
+
+    @Test
+    @DisplayName("in duck chess, you can castle out of check")
+    void duckChessCanCastleOutOfCheck() {
+        DuckGame game = new DuckGame(BoardFactory.fromFen("4r2k/8/8/8/8/8/8/R3K2R"), Color.WHITE);
+
+        assertFalse(game.findLegalMove("e1g1").isEmpty());
+        assertFalse(game.findLegalMove("e1c1").isEmpty());
+    }
+
+    @Test
+    @DisplayName("in duck chess, you can castle through an attacked square")
+    void duckChessCanCastleThroughCheck() {
+        // Black rook on f8 attacks f1, blocking kingside castling only.
+        DuckGame game = new DuckGame(BoardFactory.fromFen("5r1k/8/8/8/8/8/8/R3K2R"), Color.WHITE);
+
+        assertFalse(game.findLegalMove("e1g1").isEmpty());
+        assertFalse(game.findLegalMove("e1c1").isPresent());
+    }
+
+    @Test
+    @DisplayName("in duck chess, you can castle into check")
+    void duckChessCanCastleIntoCheck() {
+        // Black rook on g8 attacks g1, blocking kingside castling only.
+        DuckGame game = new DuckGame(BoardFactory.fromFen("6rk/8/8/8/8/8/8/R3K2R"), Color.WHITE);
+
+        assertFalse(game.findLegalMove("e1g1").isEmpty());
+        assertFalse(game.findLegalMove("e1c1").isPresent());
     }
 }
