@@ -47,6 +47,7 @@ public final class PieceFactory {
             case ROOK -> new Rook(color);
             case QUEEN -> new Queen(color);
             case KING -> new King(color);
+            case DUCK -> new Duck(Color.DUCK);
         };
     }
 

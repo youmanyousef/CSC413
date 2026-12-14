@@ -53,6 +53,7 @@ public interface PieceGlyphs {
             case BISHOP -> white ? "♗" : "♝";
             case KNIGHT -> white ? "♘" : "♞";
             case PAWN -> white ? "♙" : "♟";
+            case DUCK -> "🦆";
         };
     };
 }

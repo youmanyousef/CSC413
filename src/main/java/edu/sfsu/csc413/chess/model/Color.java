@@ -12,7 +12,8 @@ package edu.sfsu.csc413.chess.model;
  */
 public enum Color {
 	WHITE,
-	BLACK;
+	BLACK,
+	DUCK;
 
     /** The side whose turn it is after this one moves. */
 	public Color opposite() {

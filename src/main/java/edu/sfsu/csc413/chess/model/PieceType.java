@@ -1,7 +1,7 @@
 package edu.sfsu.csc413.chess.model;
 
 public enum PieceType {
-    PAWN('P'), KNIGHT('N'), BISHOP('B'), ROOK('R'), QUEEN('Q'), KING('K');
+    PAWN('P'), KNIGHT('N'), BISHOP('B'), ROOK('R'), QUEEN('Q'), KING('K'), DUCK('D');
 
     private final char symbol;
 
@@ -28,6 +28,9 @@ public enum PieceType {
                 return PieceType.QUEEN;
             case 'K':
                 return PieceType.KING;
+            /* New duck piece added for Duck Chess Variant. */
+            case 'D':
+                return PieceType.DUCK;
             default:
                 throw new IllegalArgumentException("Not a valid piece type.");
         }
