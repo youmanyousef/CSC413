@@ -1,6 +1,38 @@
 /** This view was created with the help of Gemini 3.8 */
 package edu.sfsu.csc413.chess.view;
 
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
+import java.awt.GridLayout;
+import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.WindowConstants;
+import javax.swing.border.EmptyBorder;
+
 import edu.sfsu.csc413.chess.engine.Game;
 import edu.sfsu.csc413.chess.engine.GameStatus;
 import edu.sfsu.csc413.chess.model.Color;
@@ -8,16 +40,6 @@ import edu.sfsu.csc413.chess.model.Move;
 import edu.sfsu.csc413.chess.model.Piece;
 import edu.sfsu.csc413.chess.model.PieceType;
 import edu.sfsu.csc413.chess.model.Position;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * A graphical 2D chessboard view implemented with Swing.
@@ -469,6 +491,7 @@ public class SwingView implements BoardView {
             case BISHOP -> white ? "♗" : "♝";
             case KNIGHT -> white ? "♘" : "♞";
             case PAWN -> white ? "♙" : "♟";
+            case DUCK -> "🦆";
         };
     }
 
@@ -802,6 +825,7 @@ public class SwingView implements BoardView {
                 case BISHOP -> "\u265D";
                 case KNIGHT -> "\u265E";
                 case PAWN -> "\u265F";
+                case DUCK -> "\u1F986";
             };
         }
 
@@ -813,6 +837,8 @@ public class SwingView implements BoardView {
                 case BISHOP -> "\u2657";
                 case KNIGHT -> "\u2658";
                 case PAWN -> "\u2659";
+                case DUCK -> "\u1F986";
+            
             };
         }
     }

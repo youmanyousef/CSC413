@@ -2,6 +2,7 @@ package edu.sfsu.csc413.chess.factory;
 
 import edu.sfsu.csc413.chess.model.Bishop;
 import edu.sfsu.csc413.chess.model.Color;
+import edu.sfsu.csc413.chess.model.Duck;
 import edu.sfsu.csc413.chess.model.King;
 import edu.sfsu.csc413.chess.model.Knight;
 import edu.sfsu.csc413.chess.model.Pawn;
@@ -47,6 +48,7 @@ public final class PieceFactory {
             case ROOK -> new Rook(color);
             case QUEEN -> new Queen(color);
             case KING -> new King(color);
+            case DUCK -> new Duck(Color.DUCK);
         };
     }
 
