@@ -1,6 +1,7 @@
 package edu.sfsu.csc413.chess;
 
 import edu.sfsu.csc413.chess.engine.Game;
+import edu.sfsu.csc413.chess.engine.DuckGame;
 import edu.sfsu.csc413.chess.factory.BoardFactory;
 import edu.sfsu.csc413.chess.model.Board;
 import edu.sfsu.csc413.chess.view.*;
@@ -21,28 +22,21 @@ public final class Main {
         System.out.println("CSC 413 Chess — environment OK.");
         Scanner scanner = new Scanner(System.in);
         Board board = BoardFactory.standard();
-        Game game = new Game();
-        /*TextBoardRenderer renderer = new TextBoardRenderer(PieceGlyphs.LETTERS);
-        System.out.println(renderer.render(game.board()));
-        // old moves - "e2e4", "e7e5"
-        for (String notation : List.of("f2f3", "e7e5", "g2g4", "d8h4")) {
-            game.play(game.findLegalMove(notation).orElseThrow());
-        }
-        System.out.println(renderer.render(game.board()));
-        System.out.println();
-        System.out.println(game.legalMoves());
-        System.out.println();
-        game.undoLastMove();
-        System.out.println(renderer.render(game.board()));
-        */
+        String variant;
         String choice;
-        if (args.length > 0) {
+        if (args.length > 1) {
             choice = args[0];
+            variant = args[1];
         } else {
+            System.out.println("Enter your game variant - 'duck' for Duck Chess, anything else for regular Chess: ");
+            variant = scanner.hasNextLine() ? scanner.nextLine().trim().toLowerCase() : "";
             System.out.println("Enter your view - 'swing' for SwingView, 'color' for ColorView, 'emoji' for EmojiView, anything else for 'ConsoleView': ");
             choice = scanner.hasNextLine() ? scanner.nextLine().trim().toLowerCase() : "";
         }
-
+        Game game = switch (variant) {
+            case "duck" -> new DuckGame();
+            default -> new Game();
+        };
         BoardView view = switch (choice) {
             case "swing" -> new SwingView();
             case "emoji" -> new EmojiView();

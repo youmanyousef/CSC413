@@ -1,10 +1,7 @@
 package edu.sfsu.csc413.chess.engine;
 
 import edu.sfsu.csc413.chess.factory.BoardFactory;
-import edu.sfsu.csc413.chess.model.Board;
-import edu.sfsu.csc413.chess.model.Color;
-import edu.sfsu.csc413.chess.model.Move;
-import edu.sfsu.csc413.chess.model.Position;
+import edu.sfsu.csc413.chess.model.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -264,5 +261,48 @@ class MoveGeneratorTest {
 
         assertFalse(MoveGenerator.isInCheck(board, Color.BLACK));
         assertEquals(GameStatus.STALEMATE, MoveGenerator.status(board, Color.BLACK));
+    }
+
+    @Test
+    @DisplayName("duck cannot be captured")
+    void cannotTakeDuckPiece() {
+        Game game = new DuckGame();
+        game.play(game.findLegalMove("e2e4").orElseThrow());
+        game.play(Move.duck(Position.parse("e6")));
+        assertFalse(game.findLegalMove("e7e6").isEmpty(), "Taking the duck piece on e6 should be illegal");
+    }
+
+    @Test
+    @DisplayName("undoing the first move brings the duck off the board")
+    void undoingBringsDuckOffBoardAtStart() {
+        Game game = new DuckGame();
+        game.play(game.findLegalMove("e2e4").orElseThrow());
+        game.play(Move.duck(Position.parse("e2")));
+        game.undoLastMove();
+        assertEquals(legal(BoardFactory.START_FEN, Color.WHITE), notations(game.legalMoves()));
+    }
+
+    @Test
+    @DisplayName("undoing a move brings the duck to its last position")
+    void undoingDuckToLastLocation() {
+        Game game = new DuckGame();
+        game.play(game.findLegalMove("e2e4").orElseThrow());
+        game.play(Move.duck(Position.parse("e2")));
+        game.play(game.findLegalMove("e7e6").orElseThrow());
+        game.play(Move.duck(Position.parse("e7")));
+        game.undoLastMove();
+        assertTrue(game.board().pieceAt(Position.parse("e2")).type() == PieceType.DUCK, "Expected a duck piece to be at e2.");
+    }
+
+    // test if the game ends when the king is captured
+    //
+    @Test
+    @DisplayName("check if taking the King ends the game")
+    void takingKingEndsTheGame() {
+        // The black rook on e8 checks the white king on e1, which can step aside.
+        Board board = BoardFactory.fromFen("*3Q3/8/8/8/8/8/8/4K3"); // if we want to do it with game - *3k3/8/8/8/8/8/4Q3/4K3
+        Game game = new Game(board, Color.WHITE);
+        game.play(game.findLegalMove("e2e8").orElseThrow());
+        assertTrue(MoveGenerator.status(board,Color.BLACK).isGameOver(), "expected the game to be over - king gone");
     }
 }
