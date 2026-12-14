@@ -100,12 +100,42 @@ public final class MoveGenerator {
 
     /** returns a GameStatus type when given a board and side to move
      * */
-    public static GameStatus status(Board board, Color sideToMove) {
-        if (isInCheck(board, sideToMove)) {
-            if (legalMoves(board, sideToMove).isEmpty()) {
+    public static GameStatus status(Board board, Color sideToMove, boolean isDuckChess) {
+        List<Move> legalMoves;
+        if (!isDuckChess) {
+            legalMoves = legalMoves(board, sideToMove);
+            if (isInCheck(board, sideToMove)) {
+                if (legalMoves.isEmpty()) {
+                    return GameStatus.CHECKMATE;
+                } else {
+                    return GameStatus.CHECK;
+                }
+            }
+        } else {
+            legalMoves = pseudoLegalMoves(board, sideToMove);
+            boolean duckExists = false;
+            boolean whiteKingExists = false;
+            boolean blackKingExists = false;
+            for (int i = 0; i < Position.BOARD_SIZE; i++) {
+                for (int j = 0; j < Position.BOARD_SIZE; j++) {
+                    Piece piece = board.pieceAt(new Position(i,j));
+                    if (piece.type() == PieceType.DUCK) {
+                        duckExists = true;
+                    }
+                    if (piece.type() == PieceType.KING) {
+                        if (piece.color() == Color.WHITE) {
+                            whiteKingExists = true;
+                        } else {
+                            blackKingExists = true;
+                        }
+                    }
+                }
+            }
+            if (!(whiteKingExists && blackKingExists)) {
                 return GameStatus.CHECKMATE;
-            } else {
-                return GameStatus.CHECK;
+            }
+            if (sideToMove == Color.DUCK && !duckExists) {
+                legalMoves.addAll(new Duck().pseudoLegalMoves(board, null));
             }
         }
         if (legalMoves(board, sideToMove).isEmpty()) {
@@ -113,6 +143,11 @@ public final class MoveGenerator {
         } else {
             return GameStatus.IN_PROGRESS;
         }
+        //throw new UnsupportedOperationException("M6: to be implemented");
+    }
+
+    public static GameStatus status(Board board, Color sideToMove) {
+        return status(board, sideToMove, false);
         //throw new UnsupportedOperationException("M6: to be implemented");
     }
 }
