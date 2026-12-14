@@ -9,6 +9,7 @@ import edu.sfsu.csc413.chess.model.PieceType;
 import edu.sfsu.csc413.chess.model.Duck;
 
 import java.util.List;
+import java.util.Optional;
 
 public class DuckGame extends Game {
     
@@ -94,14 +95,14 @@ public class DuckGame extends Game {
     }
 
     private void addCastlingMoves(List<Move> moves) {
-        int homeRank = (sideToMove == Color.WHITE) ? 0 : 7;
+        int homeRank = (this.sideToMove() == Color.WHITE) ? 0 : 7;
         Position kingHome = new Position(4, homeRank);
-        Piece king = board.pieceAt(kingHome);
+        Piece king = this.board().pieceAt(kingHome);
 
-        if (king == null || king.type() != PieceType.KING || king.color() != sideToMove) {
+        if (king == null || king.type() != PieceType.KING || king.color() != this.sideToMove()) {
             return;
         }
-        if (hasMovedFrom(kingHome) || MoveGenerator.isInCheck(board, sideToMove)) {
+        if (hasMovedFrom(kingHome) || MoveGenerator.isInCheck(this.board(), this.sideToMove())) {
             return;
         }
 
@@ -111,7 +112,7 @@ public class DuckGame extends Game {
 
     private void tryAddCastle(List<Move> moves, Piece king, Position kingHome,
                               int homeRank, boolean kingside) {
-        boolean[] rights = (sideToMove == Color.WHITE) ? whiteCastlingRights : blackCastlingRights;
+        boolean[] rights = (this.sideToMove() == Color.WHITE) ? this.castlingRights(Color.WHITE) : this.castlingRights(Color.BLACK);
         int sideIndex = kingside ? 0 : 1;
         if (!rights[sideIndex]) {
             return;
@@ -122,8 +123,8 @@ public class DuckGame extends Game {
         int step = kingside ? 1 : -1;
 
         Position rookHome = new Position(rookFile, homeRank);
-        Piece rook = board.pieceAt(rookHome);
-        if (rook == null || rook.type() != PieceType.ROOK || rook.color() != sideToMove) {
+        Piece rook = this.board().pieceAt(rookHome);
+        if (rook == null || rook.type() != PieceType.ROOK || rook.color() != this.sideToMove()) {
             return;
         }
         if (hasMovedFrom(rookHome) || hasBeenCapturedAt(rookHome)) {
@@ -131,18 +132,12 @@ public class DuckGame extends Game {
         }
 
         for (int f = 4 + step; f != rookFile; f += step) {
-            if (!board.isEmpty(new Position(f, homeRank))) {
+            if (!this.board().isEmpty(new Position(f, homeRank))) {
                 return;
             }
         }
 
-        Color opponent = sideToMove.opposite();
-        Position transit = new Position(4 + step, homeRank);
         Position destination = new Position(kingToFile, homeRank);
-        if (MoveGenerator.isAttacked(board, transit, opponent)
-                || MoveGenerator.isAttacked(board, destination, opponent)) {
-            return;
-        }
 
         moves.add(Move.castle(kingHome, destination, king));
     }
@@ -152,9 +147,28 @@ public class DuckGame extends Game {
             throw new IllegalArgumentException("Illegal move: " + move);
         }
         this.board().apply(move);
-        this.addHistory(move);
         if (this.sideToMove() == Color.DUCK) {
+            // First move cannot be a duck move otherwise we lose information on who plays next
             this.changeSideToMove(this.history().getLast().moved().color());
+        } else {
+            this.changeSideToMove(Color.DUCK);
         }
+        this.addHistory(move);
+    }
+
+    @Override
+    public Optional<Move> undoLastMove() {
+        if (this.history().isEmpty()) {
+            return Optional.empty();
+        }
+        Color currentSideToMove = this.sideToMove();
+        Optional<Move> move = super.undoLastMove();
+        if (currentSideToMove == Color.DUCK) {
+            // First move cannot be a duck move otherwise we lose information on who plays next
+            this.changeSideToMove(this.history().getLast().moved().color());
+        } else {
+            this.changeSideToMove(Color.DUCK);
+        }
+        return move;
     }
 }

@@ -81,6 +81,16 @@ public class Game {
         return initialEnPassant;
     }
 
+    public boolean[] castlingRights(Color color) {
+        if (color == Color.WHITE) {
+            return this.whiteCastlingRights;
+        } else if (color == Color.BLACK) {
+            return this.blackCastlingRights;
+        } else {
+            throw new IllegalArgumentException("Requested color does not have castling rghts.");
+        }
+    }
+
     /**
      * The moves played so far, oldest first.
      *
@@ -230,11 +240,11 @@ public class Game {
         moves.add(Move.castle(kingHome, destination, king));
     }
 
-    private boolean hasMovedFrom(Position square) {
+    protected boolean hasMovedFrom(Position square) {
         return history.stream().anyMatch(m -> m.from().equals(square));
     }
 
-    private boolean hasBeenCapturedAt(Position square) {
+    protected boolean hasBeenCapturedAt(Position square) {
         return history.stream().anyMatch(m -> m.to().equals(square));
     }
 
