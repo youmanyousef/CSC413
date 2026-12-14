@@ -73,6 +73,8 @@ public class Game {
         return sideToMove;
     }
 
+    public Position initialEnPassant();
+
     /**
      * The moves played so far, oldest first.
      *
