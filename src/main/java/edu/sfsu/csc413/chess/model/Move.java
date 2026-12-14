@@ -24,7 +24,7 @@ import java.util.Locale;
  */
 public record Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo, Kind kind) {
 
-    public enum Kind { NORMAL, EN_PASSANT, CASTLE }
+    public enum Kind { NORMAL, EN_PASSANT, CASTLE, DUCK_MOVE}
 
     /**
      * Make sure old Move calls are still supported
@@ -45,6 +45,13 @@ public record Move(Position from, Position to, Piece moved, Piece captured, Piec
      */
     public static Move castle(Position from, Position to, Piece king) {
         return new Move(from, to, king, null, null, Kind.CASTLE);
+    }
+
+    /**
+     * Duck Moves
+     */
+    public static Move duck(Position to) {
+        return new Move(null, to, null, null, null, Kind.DUCK_MOVE);
     }
 
     public boolean isEnPassant() {
