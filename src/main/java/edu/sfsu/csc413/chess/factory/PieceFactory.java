@@ -2,6 +2,7 @@ package edu.sfsu.csc413.chess.factory;
 
 import edu.sfsu.csc413.chess.model.Bishop;
 import edu.sfsu.csc413.chess.model.Color;
+import edu.sfsu.csc413.chess.model.Duck;
 import edu.sfsu.csc413.chess.model.King;
 import edu.sfsu.csc413.chess.model.Knight;
 import edu.sfsu.csc413.chess.model.Pawn;
