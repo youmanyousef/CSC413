@@ -47,7 +47,7 @@ public class Pawn extends Piece {
         Position diagonalLeft = from.offsetOrNull(-1, this.color().pawnDirection());
         if (diagonalLeft != null) {
             Piece pieceAtDiagonalLeft = board.pieceAt(diagonalLeft);
-            if (pieceAtDiagonalLeft != null && pieceAtDiagonalLeft.color() != this.color()) {
+            if (pieceAtDiagonalLeft != null && pieceAtDiagonalLeft.color() == this.color().opposite()) {
                 if (diagonalLeft.rank() == this.color().promotionRank()) {
                     for (PieceType type : PROMOTION_CHOICES) {
                         moveList.add(Move.promotion(
@@ -62,7 +62,7 @@ public class Pawn extends Piece {
         Position diagonalRight = from.offsetOrNull(1, this.color().pawnDirection());
         if (diagonalRight != null) {
             Piece pieceAtDiagonalRight = board.pieceAt(diagonalRight);
-            if (pieceAtDiagonalRight != null && pieceAtDiagonalRight.color() != this.color()) {
+            if (pieceAtDiagonalRight != null && pieceAtDiagonalRight.color() == this.color().opposite()) {
                 if (diagonalRight.rank() == this.color().promotionRank()) {
                     for (PieceType type : PROMOTION_CHOICES) {
                         moveList.add(Move.promotion(

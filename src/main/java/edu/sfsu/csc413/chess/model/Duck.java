@@ -21,14 +21,23 @@ public class Duck extends Piece {
     @Override
     public List<Move> pseudoLegalMoves(Board board, Position from) {
         List<Move> moves = new ArrayList<>();
-        for (int i = 0; i<Position.BOARD_SIZE;i++){
-            for (int j =0; i<Position.BOARD_SIZE;j++){
+        for (int i = 0; i < Position.BOARD_SIZE; i++){
+            for (int j = 0; j < Position.BOARD_SIZE; j++){
                 if (board.pieceAt(new Position(i,j)) == null){
-                    moves.add(Move.duck(new Position(i,j)));
+                    moves.add(Move.duck(from, new Position(i,j)));
                 }
             }
         }
         return moves;
         //throw new UnsupportedOperationException("M2: implement King.pseudoLegalMoves");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+
+        return o instanceof Duck;
     }
 }

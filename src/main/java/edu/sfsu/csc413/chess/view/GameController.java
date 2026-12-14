@@ -8,7 +8,6 @@ import edu.sfsu.csc413.chess.model.Move;
 import edu.sfsu.csc413.chess.model.PieceType;
 import edu.sfsu.csc413.chess.engine.DuckGame;
 
-import java.net.CookieHandler;
 import java.util.List;
 import java.util.Optional;
 

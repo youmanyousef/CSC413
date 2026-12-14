@@ -241,7 +241,7 @@ public class Game {
     }
 
     protected boolean hasMovedFrom(Position square) {
-        return history.stream().anyMatch(m -> m.from().equals(square));
+        return history.stream().anyMatch(m -> m.from() != null && m.from().equals(square));
     }
 
     protected boolean hasBeenCapturedAt(Position square) {

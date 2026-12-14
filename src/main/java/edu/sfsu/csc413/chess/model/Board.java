@@ -2,7 +2,6 @@ package edu.sfsu.csc413.chess.model;
 
 import edu.sfsu.csc413.chess.factory.PieceFactory;
 
-import java.lang.reflect.Array;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -64,17 +63,30 @@ public class Board {
      * This handle's all the promotion cases from pawn to other PieceTypes
      */
     public void apply(Move move) {   // lift the piece off `from`, set it down on `to`
-        int from_f = move.from().file();
-        int from_r = move.from().rank();
-        int to_f = move.to().file();
-        int to_r = move.to().rank();
-        Piece fromPiece = squares[from_f][from_r];
-        if (move.isPromotion()) {
-            squares[to_f][to_r] = PieceFactory.create(move.promotesTo(), fromPiece.color());
-        } else {
-            squares[to_f][to_r] = fromPiece;
+        int from_f = -1;
+        int from_r = -1;
+        int to_f = -1;
+        int to_r = -1;
+        Piece fromPiece = null;
+        if (move.from() != null) {
+            from_f = move.from().file();
+            from_r = move.from().rank();
+            fromPiece = squares[from_f][from_r];
         }
-        squares[from_f][from_r] = null;
+        if (move.to() != null) {
+            to_f = move.to().file();
+            to_r = move.to().rank();
+        }
+        if (fromPiece != null) {
+            if (move.isPromotion()) {
+                squares[to_f][to_r] = PieceFactory.create(move.promotesTo(), fromPiece.color());
+            } else {
+                squares[to_f][to_r] = fromPiece;
+            }
+            squares[from_f][from_r] = null;
+        } else if (move.isDuckMove()) {
+            squares[to_f][to_r] = new Duck();
+        }
 
         if (move.isEnPassant()) {
             squares[to_f][from_r] = null;

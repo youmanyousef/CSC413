@@ -1,7 +1,5 @@
 package edu.sfsu.csc413.chess.model;
 
-import java.util.Locale;
-
 /**
  * A single move: which piece went where, and what happened as a result.
  *
@@ -50,8 +48,8 @@ public record Move(Position from, Position to, Piece moved, Piece captured, Piec
     /**
      * Duck Moves
      */
-    public static Move duck(Position to) {
-        return new Move(null, to, null, null, null, Kind.DUCK_MOVE);
+    public static Move duck(Position from, Position to) {
+        return new Move(from, to, (new Duck()), null, null, Kind.DUCK_MOVE);
     }
 
     public boolean isEnPassant() {
@@ -61,6 +59,11 @@ public record Move(Position from, Position to, Piece moved, Piece captured, Piec
     public boolean isCastle() {
         return kind == Kind.CASTLE;
     }
+
+    public boolean isDuckMove() {
+        return kind == Kind.DUCK_MOVE;
+    }
+
     /**
      * A move to an empty square.
      */

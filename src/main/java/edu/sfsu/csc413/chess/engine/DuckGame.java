@@ -38,7 +38,7 @@ public class DuckGame extends Game {
         }
 
         // Duck is not initially on the board
-        if (this.sideToMove() == Color.DUCK && this.history().size() <= 1) {
+        if (this.sideToMove() == Color.DUCK && this.history().size() < 2) {
             Duck tempDuck = new Duck();
             moves.addAll(tempDuck.pseudoLegalMoves(this.board(), null));
         }
@@ -149,7 +149,7 @@ public class DuckGame extends Game {
         this.board().apply(move);
         if (this.sideToMove() == Color.DUCK) {
             // First move cannot be a duck move otherwise we lose information on who plays next
-            this.changeSideToMove(this.history().getLast().moved().color());
+            this.changeSideToMove(this.history().getLast().moved().color().opposite());
         } else {
             this.changeSideToMove(Color.DUCK);
         }
@@ -161,14 +161,9 @@ public class DuckGame extends Game {
         if (this.history().isEmpty()) {
             return Optional.empty();
         }
-        Color currentSideToMove = this.sideToMove();
+        Color previousColor = this.history().getLast().moved().color();
         Optional<Move> move = super.undoLastMove();
-        if (currentSideToMove == Color.DUCK) {
-            // First move cannot be a duck move otherwise we lose information on who plays next
-            this.changeSideToMove(this.history().getLast().moved().color());
-        } else {
-            this.changeSideToMove(Color.DUCK);
-        }
+        this.changeSideToMove(previousColor);
         return move;
     }
 

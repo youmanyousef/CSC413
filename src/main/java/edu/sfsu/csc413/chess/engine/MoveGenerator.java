@@ -119,6 +119,9 @@ public final class MoveGenerator {
             for (int i = 0; i < Position.BOARD_SIZE; i++) {
                 for (int j = 0; j < Position.BOARD_SIZE; j++) {
                     Piece piece = board.pieceAt(new Position(i,j));
+                    if (piece == null) {
+                        continue;
+                    }
                     if (piece.type() == PieceType.DUCK) {
                         duckExists = true;
                     }
@@ -138,7 +141,7 @@ public final class MoveGenerator {
                 legalMoves.addAll(new Duck().pseudoLegalMoves(board, null));
             }
         }
-        if (legalMoves(board, sideToMove).isEmpty()) {
+        if (legalMoves.isEmpty()) {
             return GameStatus.STALEMATE;
         } else {
             return GameStatus.IN_PROGRESS;

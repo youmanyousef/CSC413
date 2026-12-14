@@ -53,7 +53,7 @@ public abstract class Piece {
                 }
                 Piece foundPiece = board.pieceAt(nextPosition);
                 if (foundPiece != null) {
-                    if (foundPiece.color() != this.color) {
+                    if (foundPiece.color() == this.color.opposite()) {
                         moveList.add(new Move(from, nextPosition, this, foundPiece, null));
                     }
                     break;
@@ -80,7 +80,7 @@ public abstract class Piece {
             }
             Piece foundPiece = board.pieceAt(nextPosition);
             if (foundPiece != null) {
-                if (board.pieceAt(nextPosition).color() != this.color) {
+                if (board.pieceAt(nextPosition).color() == this.color.opposite()) {
                     //moveList.add(new Move(from, nextPosition, this, foundPiece, null));
                     moveList.add(Move.capture(from, nextPosition, this, foundPiece));
                 }
