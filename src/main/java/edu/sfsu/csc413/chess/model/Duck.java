@@ -24,7 +24,7 @@ public class Duck extends Piece {
         for (int i = 0; i<Position.BOARD_SIZE;i++){
             for (int j =0; i<Position.BOARD_SIZE;j++){
                 if (board.pieceAt(new Position(i,j)) == null){
-                    moves.add(Move.quiet(from, new Position(i,j),this));
+                    moves.add(Move.duck(new Position(i,j)));
                 }
             }
         }

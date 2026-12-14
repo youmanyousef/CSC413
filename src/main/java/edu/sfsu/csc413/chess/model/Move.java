@@ -110,6 +110,9 @@ public record Move(Position from, Position to, Piece moved, Piece captured, Piec
         //throw new UnsupportedOperationException("M2: implement Move.toString");
         StringBuilder text = new StringBuilder();
         // Piece piece = board.pieceAt(from);
+        if (this.kind == Kind.DUCK_MOVE) {
+            return to.toString();
+        }
         text.append(from);
         /*if (isCapture()) {
             text.append('x');
