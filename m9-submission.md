@@ -1,4 +1,4 @@
-# M8 Submission:
+# M9 Submission
 
 ## Group:
 
@@ -6,7 +6,7 @@ Benji Kallen (bkallencf) - configured DuckGame
 
 Joseph Altareb (youmanyousef)
 
-Radin Gumban (raiden1349)
+Radin Gumban (raiden1349) - worked on Duck Model / added its psuedoLegalMoves
 
 ## What We Built:
 
@@ -74,3 +74,25 @@ legalMoves() in DuckGame was changed such that it actually relies on
 pseudoLegalMoves() from MoveGenerator to remove checking for checks. This, in
 addition to Color checks (now including the DUCK Color), allows DuckGame.play() to 
 search for the moves and switch the color based on the move done 2 moves ago.
+
+### Radin ###
+
+**1.:** No coding agents / tools were used in project.
+
+**2.:** Based on my contribution to the project, I've found out that by creating
+a new Duck Piece in the project, I realized that we need to add a new Color
+enum for it to work. The duck can be moved by both players, so it wouldn't work
+for it have the color White or Black. Furthermore, changing color everytime
+to determine whether or not whose turn it is to move the duck could introduce
+problems with sideToMove. What also happened was that for PieceGylphs and other 
+views, most switch statements won't work because we introduced a new piece, so that
+had to be accounted for as well.
+
+**3.:** N/A (No coding agents were used, so no requests were made)
+
+**4.:** move.Duck is a new Move constructor that determines the duck's move in the game.
+It is similar to move.quiet, but instead, the piece will always be a duck, no matter
+what happens. The reason why we want to distinguish this from move.quiet is because of its
+differing rules and states than other pieces. Another place is the addition of the duck
+piece in the views. Since we are adding a new piece here, we need to update the views and the
+glyphs to account for this, so we looked up the unicode for a duck and added it onto the board.
