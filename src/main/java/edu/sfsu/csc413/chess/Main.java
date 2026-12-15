@@ -44,7 +44,7 @@ public final class Main {
             case "color" -> new ColorView();
             default -> new ConsoleView();
         };
-        // game = Fen.load("d2Qk3/8/8/8/8/8/8/4K3");
+        game = Fen.load("d3r2k/8/8/8/8/8/8/R3K2R");
         GameController controller = new GameController(game, view);
         controller.start();
 

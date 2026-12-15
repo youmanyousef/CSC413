@@ -200,7 +200,7 @@ class SpecialMovesTest {
     @Test
     @DisplayName("in duck chess, you can castle out of check")
     void duckChessCanCastleOutOfCheck() {
-        DuckGame game = new DuckGame(BoardFactory.fromFen("4r2k/8/8/8/8/8/8/R3K2R"), Color.WHITE);
+        DuckGame game = new DuckGame(BoardFactory.fromFen("d3r2k/8/8/8/8/8/8/R3K2R"), Color.WHITE);
 
         assertFalse(game.findLegalMove("e1g1").isEmpty());
         assertFalse(game.findLegalMove("e1c1").isEmpty());
@@ -213,16 +213,16 @@ class SpecialMovesTest {
         DuckGame game = new DuckGame(BoardFactory.fromFen("5r1k/8/8/8/8/8/8/R3K2R"), Color.WHITE);
 
         assertFalse(game.findLegalMove("e1g1").isEmpty());
-        assertFalse(game.findLegalMove("e1c1").isPresent());
+        assertTrue(game.findLegalMove("e1c1").isPresent());
     }
 
     @Test
     @DisplayName("in duck chess, you can castle into check")
     void duckChessCanCastleIntoCheck() {
         // Black rook on g8 attacks g1, blocking kingside castling only.
-        DuckGame game = new DuckGame(BoardFactory.fromFen("6rk/8/8/8/8/8/8/R3K2R"), Color.WHITE);
+        DuckGame game = new DuckGame(BoardFactory.fromFen("d5rk/8/8/8/8/8/8/R3K2R"), Color.WHITE);
 
         assertFalse(game.findLegalMove("e1g1").isEmpty());
-        assertFalse(game.findLegalMove("e1c1").isPresent());
+        assertTrue(game.findLegalMove("e1c1").isPresent());
     }
 }

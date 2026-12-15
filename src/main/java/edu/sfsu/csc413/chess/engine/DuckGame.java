@@ -102,7 +102,7 @@ public class DuckGame extends Game {
         if (king == null || king.type() != PieceType.KING || king.color() != this.sideToMove()) {
             return;
         }
-        if (hasMovedFrom(kingHome) || MoveGenerator.isInCheck(this.board(), this.sideToMove())) {
+        if (hasMovedFrom(kingHome)) {
             return;
         }
 
