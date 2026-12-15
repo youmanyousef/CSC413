@@ -38,7 +38,7 @@ public class DuckGame extends Game {
         }
 
         // Duck is not initially on the board
-        if (this.sideToMove() == Color.DUCK && this.history().size() < 2) {
+        if (this.sideToMove() == Color.DUCK && (this.history().size() < 2 || this.board().positionsOf(Color.DUCK).isEmpty())) {
             Duck tempDuck = new Duck();
             moves.addAll(tempDuck.pseudoLegalMoves(this.board(), null));
         }
