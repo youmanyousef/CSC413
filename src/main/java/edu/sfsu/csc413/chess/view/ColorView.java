@@ -32,6 +32,7 @@ public class ColorView implements BoardView {
     // Piece & cell styles
     private static final String BLACK_PIECE_STYLE = "\u001B[40m\u001B[97m";   // Black bg, bright white text
     private static final String WHITE_PIECE_STYLE = "\u001B[107m\u001B[30m";  // White bg, black text
+    private static final String DUCK_PIECE_STYLE = "\u001B[44m\u001B[93m"; // Blue bg, orange text
     private static final String EMPTY_SPACE_STYLE = "\u001B[48;5;180m";        // Light brown (tan) bg
 
     // Alert backgrounds
@@ -77,6 +78,9 @@ public class ColorView implements BoardView {
         if (checkedSide != null && piece.type() == PieceType.KING && piece.color() == checkedSide) {
             String fg = (piece.color() == Color.WHITE) ? "\u001B[30m" : "\u001B[97m";
             return "\u001B[41m" + fg + piece.symbol() + RESET;
+        }
+        if (piece.color() == Color.DUCK) {
+            return DUCK_PIECE_STYLE + piece.symbol() + RESET;
         }
         if (piece.color() == Color.WHITE) {
             return WHITE_PIECE_STYLE + piece.symbol() + RESET;
