@@ -39,7 +39,8 @@ public final class Main {
             default -> new Game();
         };
         BoardView view = switch (choice) {
-            case "swing" -> new SwingView();
+
+            case "swing" -> new SwingView(); //(game instanceof DuckGame) ? new DuckSwingView() : new SwingView()
             case "emoji" -> new EmojiView();
             case "color" -> new ColorView();
             default -> new ConsoleView();
