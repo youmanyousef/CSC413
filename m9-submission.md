@@ -53,6 +53,11 @@ a piece.
 
 ## What Doesn't Work:
 
+The views aren't perfect: The display messages are still not context aware 
+(say for example, stalemate still says draw, when it really should be a win.)
+Another thing: the views are slow and clunky - the original AI-gen design from M7 was
+a bit faulty in that manner and could have used a little more tweaking before this project.
+
 ## Member Logs ##
 
 ### Benji ###
@@ -96,3 +101,10 @@ what happens. The reason why we want to distinguish this from move.quiet is beca
 differing rules and states than other pieces. Another place is the addition of the duck
 piece in the views. Since we are adding a new piece here, we need to update the views and the
 glyphs to account for this, so we looked up the unicode for a duck and added it onto the board.
+
+### Joseph ###
+
+1. I used Google Antigravity / Gemini 4 for SwingView.
+2. The first part that broke was the Tests that were already in place for the current Game controller. At first, I thought that I would have to break or remove tests to make the game work, however Benji answered that it could be easier if we created the tests for a brand new Game controller, DuckGame. I added the new Tests, without deleting the old ones. The tests are listed above. The hardest part was dealing with the views that were already made. SwingView didn't know how to deal with switching between players, it only knew White and Black. Another problem that arose was that the Duck move would get stuck in the beginning of the game.
+3. I requested Gemini to Update SwingView; update it so that it is aware of the Duck, visually and so that it renders its moves, and make sure that it could play both Game and DuckGame games. 
+4. with Color.Duck, the view is able to work with it - It's able to guard against the typical edge cases like "promoting" the duck (can't happen), skipping turn order, and rendering on the board. Another thing that's important is the end game -> in the switch statement for status at line ~467, The game ends depending on which game is played on the fly -> is the game an instance of DuckGame or Game? That determines whether a taken King/stalemate or a checkmate wins the game, respectively.
