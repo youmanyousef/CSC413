@@ -1,46 +1,20 @@
 /** This view was created with the help of Gemini 3.8 */
 package edu.sfsu.csc413.chess.view;
 
-import java.awt.BasicStroke;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GraphicsEnvironment;
-import java.awt.GridLayout;
-import java.awt.RenderingHints;
+import edu.sfsu.csc413.chess.engine.Game;
+import edu.sfsu.csc413.chess.engine.GameStatus;
+import edu.sfsu.csc413.chess.model.*;
+import edu.sfsu.csc413.chess.model.Color;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollBar;
-import javax.swing.JScrollPane;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-import javax.swing.WindowConstants;
-import javax.swing.border.EmptyBorder;
-
-import edu.sfsu.csc413.chess.engine.Game;
-import edu.sfsu.csc413.chess.engine.GameStatus;
-import edu.sfsu.csc413.chess.model.Color;
-import edu.sfsu.csc413.chess.model.Move;
-import edu.sfsu.csc413.chess.model.Piece;
-import edu.sfsu.csc413.chess.model.PieceType;
-import edu.sfsu.csc413.chess.model.Position;
-import edu.sfsu.csc413.chess.engine.DuckGame;
 
 /**
  * A graphical 2D chessboard view implemented with Swing.
@@ -62,7 +36,9 @@ public class SwingView implements BoardView {
     private GameController controller;
     private Game currentGame;
 
-    private boolean currentlyInCheck = false;
+    private Color checkedSide = null;
+    private boolean preserveAlertOnSamePosition = false;
+    private String pendingMessage = null;
     private Position selectedPosition = null;
     private final List<Position> legalDestinations = new ArrayList<>();
 
@@ -130,14 +106,19 @@ public class SwingView implements BoardView {
 
     @Override
     public void start(GameController controller) {
-        this.controller = controller;
-        this.currentGame = controller.game();
-        this.previousHistorySize = currentGame.history().size();
-
-        if (SwingUtilities.isEventDispatchThread()) {
+        runOnEdt(() -> {
+            this.controller = controller;
+            this.currentGame = controller.game();
+            this.previousHistorySize = currentGame.history().size();
             buildAndShowGui();
+        });
+    }
+
+    private static void runOnEdt(Runnable action) {
+        if (SwingUtilities.isEventDispatchThread()) {
+            action.run();
         } else {
-            SwingUtilities.invokeLater(this::buildAndShowGui);
+            SwingUtilities.invokeLater(action);
         }
     }
 
@@ -302,32 +283,37 @@ public class SwingView implements BoardView {
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
 
-        updateTurnAndAlertDisplay();
+        if (pendingMessage != null) {
+            applyAlertMessage(pendingMessage);
+            pendingMessage = null;
+        }
+        updateTurnAndAlertDisplay(false);
     }
 
     @Override
     public void render(Game game) {
-        this.currentGame = game;
+        runOnEdt(() -> {
+            this.currentGame = game;
 
-        int currentHistorySize = game.history().size();
-        boolean historyChanged = currentHistorySize != previousHistorySize;
-        if (currentHistorySize > previousHistorySize && !game.history().isEmpty()) {
-            Move lastMove = game.history().getLast();
-            triggerMoveAnimation(lastMove);
-        } else {
-            isAnimating = false;
-            if (animTimer != null && animTimer.isRunning()) {
-                animTimer.stop();
+            int currentHistorySize = game.history().size();
+            boolean historyChanged = currentHistorySize != previousHistorySize;
+            if (currentHistorySize > previousHistorySize && !game.history().isEmpty()) {
+                Move lastMove = game.history().getLast();
+                triggerMoveAnimation(lastMove);
+            } else {
+                isAnimating = false;
+                if (animTimer != null && animTimer.isRunning()) {
+                    animTimer.stop();
+                }
             }
-        }
-        previousHistorySize = currentHistorySize;
+            previousHistorySize = currentHistorySize;
 
-        SwingUtilities.invokeLater(() -> {
             if (historyChanged) {
+                preserveAlertOnSamePosition = false;
                 selectedPosition = null;
                 legalDestinations.clear();
             }
-            updateTurnAndAlertDisplay();
+            updateTurnAndAlertDisplay(historyChanged);
             if (boardPanel != null) {
                 boardPanel.repaint();
             }
@@ -336,18 +322,28 @@ public class SwingView implements BoardView {
 
     @Override
     public void showMessage(String message) {
-        SwingUtilities.invokeLater(() -> {
-            if (alertLabel != null && message != null && !message.isBlank()) {
-                alertLabel.setText(message);
-                if (message.startsWith("Not a legal move") || message.startsWith("Illegal")) {
-                    alertPanel.setBackground(new java.awt.Color(138, 38, 38));
-                    alertLabel.setForeground(java.awt.Color.WHITE);
-                } else {
-                    alertPanel.setBackground(new java.awt.Color(54, 57, 63));
-                    alertLabel.setForeground(new java.awt.Color(220, 220, 220));
-                }
+        runOnEdt(() -> {
+            if (message == null || message.isBlank()) {
+                return;
             }
+            if (alertLabel == null) {
+                pendingMessage = message;
+                return;
+            }
+            preserveAlertOnSamePosition = true;
+            applyAlertMessage(message);
         });
+    }
+
+    private void applyAlertMessage(String message) {
+        alertLabel.setText(message);
+        if (message.startsWith("Not a legal move") || message.startsWith("Illegal")) {
+            alertPanel.setBackground(new java.awt.Color(138, 38, 38));
+            alertLabel.setForeground(java.awt.Color.WHITE);
+        } else {
+            alertPanel.setBackground(new java.awt.Color(54, 57, 63));
+            alertLabel.setForeground(new java.awt.Color(220, 220, 220));
+        }
     }
 
     @Override
@@ -428,7 +424,7 @@ public class SwingView implements BoardView {
         return chosen[0];
     }
 
-    private void updateTurnAndAlertDisplay() {
+    private void updateTurnAndAlertDisplay(boolean positionChanged) {
         if (currentGame == null || turnLabel == null) {
             return;
         }
@@ -444,31 +440,41 @@ public class SwingView implements BoardView {
         turnLabel.setText(turnText);
         turnIconLabel.repaint();
 
+        if (preserveAlertOnSamePosition) {
+            return;
+        }
+
         switch (status) {
             case CHECK -> {
-                if (!currentlyInCheck) {
-                    currentlyInCheck = true;
+                if (positionChanged || checkedSide != side) {
+                    checkedSide = side;
                     alertLabel.setText("⚠️ CHECK! " + side.name() + " King is in check!");
                 }
-                //if (!alertLabel.getText().contains("legal moves")) {
-                //}
                 alertPanel.setBackground(new java.awt.Color(160, 90, 20));
                 alertLabel.setForeground(java.awt.Color.WHITE);
             }
             case CHECKMATE -> {
+                checkedSide = null;
                 Color winner = determineWinner(side);
                 alertLabel.setText("🏆 CHECKMATE! " + winner.name() + " wins!");
                 alertPanel.setBackground(new java.awt.Color(140, 25, 25));
                 alertLabel.setForeground(java.awt.Color.WHITE);
             }
             case STALEMATE -> {
-                alertLabel.setText("½-½ STALEMATE! Game is a draw.");
+                checkedSide = null;
+                if (currentGame.sideToMove() == Color.WHITE) {
+                    alertLabel.setText("STALEMATE! Black wins!.");
+                } else {
+                    alertLabel.setText("STALEMATE! White wins!.");
+                }
+
                 alertPanel.setBackground(new java.awt.Color(80, 80, 80));
                 alertLabel.setForeground(java.awt.Color.WHITE);
             }
             case IN_PROGRESS -> {
-                currentlyInCheck = false;
-                if (alertLabel.getText().startsWith("⚠️ CHECK!")
+                checkedSide = null;
+                if (positionChanged
+                        || alertLabel.getText().startsWith("⚠️ CHECK!")
                         || alertLabel.getText().startsWith("🏆 CHECKMATE!")
                         || alertLabel.getText().startsWith("½-½ STALEMATE!")) {
                     alertLabel.setText("Game in progress");
@@ -544,15 +550,15 @@ public class SwingView implements BoardView {
 
     @Override
     public void close() {
-        if (animTimer != null && animTimer.isRunning()) {
-            animTimer.stop();
-        }
-        if (frame != null) {
-            SwingUtilities.invokeLater(() -> {
+        runOnEdt(() -> {
+            if (animTimer != null && animTimer.isRunning()) {
+                animTimer.stop();
+            }
+            if (frame != null) {
                 frame.setVisible(false);
                 frame.dispose();
-            });
-        }
+            }
+        });
     }
 
     private static String getPieceGlyph(PieceType type, Color color) {
