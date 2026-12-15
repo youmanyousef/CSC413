@@ -95,9 +95,24 @@ public class SwingView implements BoardView {
     private static final int BOARD_PIXEL_SIZE = BOARD_MARGIN * 2 + SQUARE_SIZE * Position.BOARD_SIZE;
 
     private Font pieceFont;
+    private Font duckFont;
 
     public SwingView() {
         this.pieceFont = findPieceFont(56);
+        this.duckFont = findDuckFont(52);
+    }
+
+    private static Font findDuckFont(int size) {
+        String[] candidateFonts = {
+                "Segoe UI Symbol", "Segoe UI Emoji", "DejaVu Sans", "SansSerif", "Dialog"
+        };
+        for (String name : candidateFonts) {
+            Font f = new Font(name, Font.PLAIN, size);
+            if (f.canDisplay(0x1F986)) {
+                return f;
+            }
+        }
+        return null;
     }
 
     private static Font findPieceFont(int size) {
@@ -161,10 +176,20 @@ public class SwingView implements BoardView {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                boolean isWhite = (currentGame != null && currentGame.sideToMove() == Color.WHITE);
-                g2.setColor(isWhite ? java.awt.Color.WHITE : new java.awt.Color(35, 35, 35));
-                g2.fillOval(2, 2, 16, 16);
-                g2.setColor(isWhite ? new java.awt.Color(160, 160, 160) : java.awt.Color.WHITE);
+                Color side = (currentGame != null) ? currentGame.sideToMove() : Color.WHITE;
+                if (side == Color.WHITE) {
+                    g2.setColor(java.awt.Color.WHITE);
+                    g2.fillOval(2, 2, 16, 16);
+                    g2.setColor(new java.awt.Color(160, 160, 160));
+                } else if (side == Color.DUCK) {
+                    g2.setColor(new java.awt.Color(245, 195, 35));
+                    g2.fillOval(2, 2, 16, 16);
+                    g2.setColor(new java.awt.Color(160, 115, 10));
+                } else {
+                    g2.setColor(new java.awt.Color(35, 35, 35));
+                    g2.fillOval(2, 2, 16, 16);
+                    g2.setColor(java.awt.Color.WHITE);
+                }
                 g2.setStroke(new BasicStroke(1.5f));
                 g2.drawOval(2, 2, 16, 16);
                 g2.dispose();
@@ -261,6 +286,7 @@ public class SwingView implements BoardView {
         JScrollBar hBar = alertLabelScroll.getHorizontalScrollBar();
         hBar.setPreferredSize(new Dimension(0, 0));
         hBar.setOpaque(false);
+        hBar.setUnitIncrement(24);
 
         alertPanel.add(alertLabelScroll, BorderLayout.CENTER);
 
@@ -285,6 +311,7 @@ public class SwingView implements BoardView {
         this.currentGame = game;
 
         int currentHistorySize = game.history().size();
+        boolean historyChanged = currentHistorySize != previousHistorySize;
         if (currentHistorySize > previousHistorySize && !game.history().isEmpty()) {
             Move lastMove = game.history().getLast();
             triggerMoveAnimation(lastMove);
@@ -297,6 +324,10 @@ public class SwingView implements BoardView {
         previousHistorySize = currentHistorySize;
 
         SwingUtilities.invokeLater(() -> {
+            if (historyChanged) {
+                selectedPosition = null;
+                legalDestinations.clear();
+            }
             updateTurnAndAlertDisplay();
             if (boardPanel != null) {
                 boardPanel.repaint();
@@ -322,11 +353,15 @@ public class SwingView implements BoardView {
 
     @Override
     public PieceType promotionChoice(Game game) {
+        if (game.sideToMove() == Color.DUCK) {
+            return PieceType.QUEEN;
+        }
         // If a move is initiated by clicking, ensure it is a legal promotion before spawning the dialog.
         // Illegal moves should not spawn the promotion choices window.
         if (pendingMoveFrom != null && pendingMoveTo != null) {
             boolean isLegalPromotion = game.legalMoves().stream().anyMatch(
-                    m -> m.isPromotion()
+                    m -> m.from() != null
+                            && m.isPromotion()
                             && m.from().equals(pendingMoveFrom)
                             && m.to().equals(pendingMoveTo)
             );
@@ -334,7 +369,8 @@ public class SwingView implements BoardView {
                 return PieceType.QUEEN;
             }
         } else {
-            boolean anyLegalPromotion = game.legalMoves().stream().anyMatch(Move::isPromotion);
+            boolean anyLegalPromotion = game.legalMoves().stream()
+                    .anyMatch(m -> m.from() != null && m.isPromotion());
             if (!anyLegalPromotion) {
                 return PieceType.QUEEN;
             }
@@ -401,7 +437,12 @@ public class SwingView implements BoardView {
         Color side = currentGame.sideToMove();
         GameStatus status = currentGame.status();
 
-        turnLabel.setText(side == Color.WHITE ? "White to move" : "Black to move");
+        String turnText = switch (side) {
+            case WHITE -> "White to move";
+            case BLACK -> "Black to move";
+            case DUCK -> "Duck to move";
+        };
+        turnLabel.setText(turnText);
         turnIconLabel.repaint();
 
         switch (status) {
@@ -416,7 +457,8 @@ public class SwingView implements BoardView {
                 alertLabel.setForeground(java.awt.Color.WHITE);
             }
             case CHECKMATE -> {
-                alertLabel.setText("🏆 CHECKMATE! " + side.opposite().name() + " wins!");
+                Color winner = determineWinner(side);
+                alertLabel.setText("🏆 CHECKMATE! " + winner.name() + " wins!");
                 alertPanel.setBackground(new java.awt.Color(140, 25, 25));
                 alertLabel.setForeground(java.awt.Color.WHITE);
             }
@@ -438,8 +480,23 @@ public class SwingView implements BoardView {
         }
     }
 
+    private Color determineWinner(Color sideToMove) {
+        if (currentGame != null && boardPanel != null) {
+            boolean hasWhiteKing = boardPanel.findKingPosition(Color.WHITE) != null;
+            boolean hasBlackKing = boardPanel.findKingPosition(Color.BLACK) != null;
+            if (!hasWhiteKing && hasBlackKing) {
+                return Color.BLACK;
+            }
+            if (!hasBlackKing && hasWhiteKing) {
+                return Color.WHITE;
+            }
+        }
+        return sideToMove.opposite();
+    }
+
     private void triggerMoveAnimation(Move move) {
-        if (move == null) {
+        if (move == null || move.from() == null || move.to() == null) {
+            isAnimating = false;
             return;
         }
         animFrom = move.from();
@@ -544,11 +601,13 @@ public class SwingView implements BoardView {
             Piece clickedPiece = currentGame.board().pieceAt(clickedPos);
 
             if (selectedPosition == null) {
-                // First click: select a piece belonging to current player
+                // First click: select a piece belonging to current player, or place/move the duck onto an empty square
                 if (clickedPiece != null && clickedPiece.color() == currentGame.sideToMove()) {
                     selectedPosition = clickedPos;
                     updateLegalDestinationsFor(clickedPos);
                     repaint();
+                } else if (currentGame.sideToMove() == Color.DUCK && clickedPiece == null) {
+                    controller.handle(new PlayerAction.Move(clickedPos.toString()));
                 }
             } else {
                 // Second click
@@ -569,13 +628,17 @@ public class SwingView implements BoardView {
                     selectedPosition = null;
                     legalDestinations.clear();
 
-                    pendingMoveFrom = from;
-                    pendingMoveTo = to;
-                    try {
-                        controller.handle(new PlayerAction.Move(from.toString() + to.toString()));
-                    } finally {
-                        pendingMoveFrom = null;
-                        pendingMoveTo = null;
+                    if (currentGame.sideToMove() == Color.DUCK) {
+                        controller.handle(new PlayerAction.Move(to.toString()));
+                    } else {
+                        pendingMoveFrom = from;
+                        pendingMoveTo = to;
+                        try {
+                            controller.handle(new PlayerAction.Move(from.toString() + to.toString()));
+                        } finally {
+                            pendingMoveFrom = null;
+                            pendingMoveTo = null;
+                        }
                     }
                 }
             }
@@ -585,7 +648,7 @@ public class SwingView implements BoardView {
             legalDestinations.clear();
             if (currentGame != null) {
                 for (Move move : currentGame.legalMoves()) {
-                    if (move.from().equals(pos) && !legalDestinations.contains(move.to())) {
+                    if (pos.equals(move.from()) && !legalDestinations.contains(move.to())) {
                         legalDestinations.add(move.to());
                     }
                 }
@@ -782,9 +845,15 @@ public class SwingView implements BoardView {
         }
 
         private void drawSinglePiece(Graphics2D g2, Piece piece, int squareX, int squareY) {
+            if (piece.type() == PieceType.DUCK) {
+                drawDuck(g2, squareX, squareY);
+                return;
+            }
+
             String solidGlyph = getSolidGlyph(piece.type());
             String outlineGlyph = getOutlineGlyph(piece.type());
 
+            g2.setFont(pieceFont);
             FontMetrics fm = g2.getFontMetrics(pieceFont);
             int glyphWidth = fm.stringWidth(solidGlyph);
             int gx = squareX + (SQUARE_SIZE - glyphWidth) / 2;
@@ -807,9 +876,45 @@ public class SwingView implements BoardView {
             }
         }
 
+        private void drawDuck(Graphics2D g2, int squareX, int squareY) {
+            if (duckFont != null) {
+                String duckGlyph = Character.toString(0x1F986);
+                g2.setFont(duckFont);
+                FontMetrics fm = g2.getFontMetrics(duckFont);
+                int glyphWidth = fm.stringWidth(duckGlyph);
+                int gx = squareX + (SQUARE_SIZE - glyphWidth) / 2;
+                int gy = squareY + (SQUARE_SIZE - fm.getHeight()) / 2 + fm.getAscent() - 2;
+
+                g2.setColor(new java.awt.Color(50, 35, 0, 140));
+                g2.drawString(duckGlyph, gx + 1, gy + 1);
+
+                g2.setColor(new java.awt.Color(245, 195, 35));
+                g2.drawString(duckGlyph, gx, gy);
+            } else {
+                int pad = 14;
+                int diameter = SQUARE_SIZE - pad * 2;
+                g2.setColor(new java.awt.Color(245, 195, 35));
+                g2.fillOval(squareX + pad, squareY + pad, diameter, diameter);
+                g2.setColor(new java.awt.Color(120, 85, 10));
+                g2.setStroke(new BasicStroke(2.5f));
+                g2.drawOval(squareX + pad, squareY + pad, diameter, diameter);
+
+                Font badgeFont = pieceFont.deriveFont(Font.BOLD, 28f);
+                g2.setFont(badgeFont);
+                FontMetrics fm = g2.getFontMetrics(badgeFont);
+                int gx = squareX + (SQUARE_SIZE - fm.stringWidth("D")) / 2;
+                int gy = squareY + (SQUARE_SIZE - fm.getHeight()) / 2 + fm.getAscent();
+                g2.drawString("D", gx, gy);
+            }
+        }
+
         private void drawPieceShadow(Graphics2D g2, Piece piece, int squareX, int squareY) {
-            String solidGlyph = getSolidGlyph(piece.type());
-            FontMetrics fm = g2.getFontMetrics(pieceFont);
+            Font font = (piece.type() == PieceType.DUCK && duckFont != null) ? duckFont : pieceFont;
+            String solidGlyph = (piece.type() == PieceType.DUCK && duckFont == null)
+                    ? "D"
+                    : getSolidGlyph(piece.type());
+            g2.setFont(font);
+            FontMetrics fm = g2.getFontMetrics(font);
             int glyphWidth = fm.stringWidth(solidGlyph);
             int gx = squareX + (SQUARE_SIZE - glyphWidth) / 2;
             int gy = squareY + (SQUARE_SIZE - fm.getHeight()) / 2 + fm.getAscent() - 2;
@@ -826,7 +931,7 @@ public class SwingView implements BoardView {
                 case BISHOP -> "\u265D";
                 case KNIGHT -> "\u265E";
                 case PAWN -> "\u265F";
-                case DUCK -> "\u1F986";
+                case DUCK -> Character.toString(0x1F986);
             };
         }
 
@@ -838,8 +943,7 @@ public class SwingView implements BoardView {
                 case BISHOP -> "\u2657";
                 case KNIGHT -> "\u2658";
                 case PAWN -> "\u2659";
-                case DUCK -> "\u1F986";
-            
+                case DUCK -> Character.toString(0x1F986);
             };
         }
     }
