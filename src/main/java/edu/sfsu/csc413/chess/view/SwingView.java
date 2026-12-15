@@ -909,50 +909,45 @@ public class SwingView implements BoardView {
         }
 
         private void drawDuck(Graphics2D g2, int squareX, int squareY) {
-            if (duckFont != null) {
-                String duckGlyph = Character.toString(0x1F986);
-                g2.setFont(duckFont);
-                FontMetrics fm = g2.getFontMetrics(duckFont);
-                int glyphWidth = fm.stringWidth(duckGlyph);
-                int gx = squareX + (SQUARE_SIZE - glyphWidth) / 2;
-                int gy = squareY + (SQUARE_SIZE - fm.getHeight()) / 2 + fm.getAscent() - 2;
+            int cx = squareX + SQUARE_SIZE / 2;
+            int cy = squareY + SQUARE_SIZE / 2;
 
-                g2.setColor(new java.awt.Color(50, 35, 0, 140));
-                g2.drawString(duckGlyph, gx + 1, gy + 1);
+            // Body (warm yellow oval)
+            g2.setColor(new java.awt.Color(245, 195, 35));
+            g2.fillOval(cx - 20, cy - 4, 36, 22);
+            g2.setColor(new java.awt.Color(120, 85, 10));
+            g2.setStroke(new BasicStroke(2.2f));
+            g2.drawOval(cx - 20, cy - 4, 36, 22);
 
-                g2.setColor(new java.awt.Color(245, 195, 35));
-                g2.drawString(duckGlyph, gx, gy);
-            } else {
-                int pad = 14;
-                int diameter = SQUARE_SIZE - pad * 2;
-                g2.setColor(new java.awt.Color(245, 195, 35));
-                g2.fillOval(squareX + pad, squareY + pad, diameter, diameter);
-                g2.setColor(new java.awt.Color(120, 85, 10));
-                g2.setStroke(new BasicStroke(2.5f));
-                g2.drawOval(squareX + pad, squareY + pad, diameter, diameter);
+            // Head (upper-right circle)
+            g2.setColor(new java.awt.Color(245, 195, 35));
+            g2.fillOval(cx + 2, cy - 22, 18, 18);
+            g2.setColor(new java.awt.Color(120, 85, 10));
+            g2.drawOval(cx + 2, cy - 22, 18, 18);
 
-                Font badgeFont = pieceFont.deriveFont(Font.BOLD, 28f);
-                g2.setFont(badgeFont);
-                FontMetrics fm = g2.getFontMetrics(badgeFont);
-                int gx = squareX + (SQUARE_SIZE - fm.stringWidth("D")) / 2;
-                int gy = squareY + (SQUARE_SIZE - fm.getHeight()) / 2 + fm.getAscent();
-                g2.drawString("D", gx, gy);
-            }
+            // Beak (orange triangle pointing right)
+            int[] beakX = {cx + 19, cx + 29, cx + 19};
+            int[] beakY = {cy - 16, cy - 13, cy - 10};
+            g2.setColor(new java.awt.Color(235, 115, 25));
+            g2.fillPolygon(beakX, beakY, 3);
+            g2.setColor(new java.awt.Color(120, 85, 10));
+            g2.drawPolygon(beakX, beakY, 3);
+
+            // Eye
+            g2.setColor(new java.awt.Color(25, 25, 25));
+            g2.fillOval(cx + 11, cy - 16, 4, 4);
         }
 
         private void drawPieceShadow(Graphics2D g2, Piece piece, int squareX, int squareY) {
-            if (piece.type() == PieceType.DUCK && duckFont == null) {
-                int pad = 14;
-                int diameter = SQUARE_SIZE - pad * 2;
+            if (piece.type() == PieceType.DUCK) {
                 g2.setColor(new java.awt.Color(0, 0, 0, 70));
-                g2.fillOval(squareX + pad, squareY + pad, diameter, diameter);
+                g2.fillOval(squareX + 14, squareY + 14, SQUARE_SIZE - 28, SQUARE_SIZE - 28);
                 return;
             }
 
-            Font font = (piece.type() == PieceType.DUCK) ? duckFont : pieceFont;
             String solidGlyph = getSolidGlyph(piece.type());
-            g2.setFont(font);
-            FontMetrics fm = g2.getFontMetrics(font);
+            g2.setFont(pieceFont);
+            FontMetrics fm = g2.getFontMetrics(pieceFont);
 
             int glyphWidth = fm.stringWidth(solidGlyph);
             int gx = squareX + (SQUARE_SIZE - glyphWidth) / 2;
@@ -960,7 +955,6 @@ public class SwingView implements BoardView {
 
             g2.setColor(new java.awt.Color(0, 0, 0, 70));
             g2.drawString(solidGlyph, gx, gy);
-            g2.setFont(pieceFont);
         }
 
         private static String getSolidGlyph(PieceType type) {
