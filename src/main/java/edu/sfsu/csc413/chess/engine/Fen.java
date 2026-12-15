@@ -27,6 +27,8 @@ public final class Fen {
         String[] fields = fen.trim().split("\\s+");
         Board board = BoardFactory.fromFen(fields[0]);
 
+        boolean isDuckChess = fen.contains("d");
+
         Color side = Color.WHITE;
         if (fields.length >= 2) {
             side = switch (fields[1]) {
@@ -65,6 +67,11 @@ public final class Fen {
             enPassant = Position.parse(fields[3]);
         }
 
+        if (isDuckChess) {
+            return new DuckGame(board, side, wCastle, bCastle, enPassant);
+        }
+
         return new Game(board, side, wCastle, bCastle, enPassant);
+        
     }
 }

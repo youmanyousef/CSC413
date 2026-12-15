@@ -100,12 +100,20 @@ public class Board {
     }
 
     public void undo(Move move) {     // put `moved` back on `from`; put `captured` (or null) back on `to`
-        int from_f = move.from().file();
-        int from_r = move.from().rank();
-        int to_f = move.to().file();
-        int to_r = move.to().rank();
+        int from_f = -1;
+        int from_r = -1;
+        int to_f = -1;
+        int to_r = -1;
 
-        squares[from_f][from_r] = move.moved();
+        if (move.from() != null) {
+            from_f = move.from().file();
+            from_r = move.from().rank();
+            squares[from_f][from_r] = move.moved();
+        }
+        if (move.to() != null) {
+            to_f = move.to().file();
+            to_r = move.to().rank();
+        }
         if (move.isEnPassant()) {
             squares[to_f][to_r] = null;
             squares[to_f][from_r] = move.captured();

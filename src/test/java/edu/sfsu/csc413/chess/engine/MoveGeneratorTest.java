@@ -269,7 +269,7 @@ class MoveGeneratorTest {
         Game game = new DuckGame();
         game.play(game.findLegalMove("e2e4").orElseThrow());
         game.play(game.findLegalMove("e6").orElseThrow());
-        assertFalse(game.findLegalMove("e7e6").isEmpty(), "Taking the duck piece on e6 should be illegal");
+        assertTrue(game.findLegalMove("e7e6").isEmpty(), "Taking the duck piece on e6 should be illegal");
     }
 
     @Test
@@ -278,6 +278,7 @@ class MoveGeneratorTest {
         Game game = new DuckGame();
         game.play(game.findLegalMove("e2e4").orElseThrow());
         game.play(game.findLegalMove("e2").orElseThrow());
+        game.undoLastMove();
         game.undoLastMove();
         assertEquals(legal(BoardFactory.START_FEN, Color.WHITE), notations(game.legalMoves()));
     }
@@ -300,9 +301,9 @@ class MoveGeneratorTest {
     @DisplayName("check if taking the King ends the game")
     void takingKingEndsTheGame() {
         // The black rook on e8 checks the white king on e1, which can step aside.
-        Board board = BoardFactory.fromFen("*3Q3/8/8/8/8/8/8/4K3"); // if we want to do it with game - *3k3/8/8/8/8/8/4Q3/4K3
+        Board board = BoardFactory.fromFen("d2Qk3/8/8/8/8/8/8/4K3"); // if we want to do it with game - d3k3/8/8/8/8/8/4Q3/4K3
         Game game = new Game(board, Color.WHITE);
-        game.play(game.findLegalMove("e2e8").orElseThrow());
-        assertTrue(MoveGenerator.status(board,Color.BLACK).isGameOver(), "expected the game to be over - king gone");
+        game.play(game.findLegalMove("d8e8").orElseThrow());
+        assertTrue(MoveGenerator.status(board, Color.BLACK, true).isGameOver(), "expected the game to be over - king gone");
     }
 }

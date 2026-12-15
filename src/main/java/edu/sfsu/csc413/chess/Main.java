@@ -2,6 +2,7 @@ package edu.sfsu.csc413.chess;
 
 import edu.sfsu.csc413.chess.engine.Game;
 import edu.sfsu.csc413.chess.engine.DuckGame;
+import edu.sfsu.csc413.chess.engine.Fen;
 import edu.sfsu.csc413.chess.factory.BoardFactory;
 import edu.sfsu.csc413.chess.model.Board;
 import edu.sfsu.csc413.chess.view.*;
@@ -43,6 +44,7 @@ public final class Main {
             case "color" -> new ColorView();
             default -> new ConsoleView();
         };
+        // game = Fen.load("d2Qk3/8/8/8/8/8/8/4K3");
         GameController controller = new GameController(game, view);
         controller.start();
 
