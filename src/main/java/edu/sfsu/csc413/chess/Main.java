@@ -44,7 +44,7 @@ public final class Main {
             case "color" -> new ColorView();
             default -> new ConsoleView();
         };
-        game = Fen.load("d3r2k/8/8/8/8/8/8/R3K2R");
+        // game = Fen.load("d3r2k/8/8/8/8/8/8/R3K2R"); <-- test case for duck chess
         GameController controller = new GameController(game, view);
         controller.start();
 
